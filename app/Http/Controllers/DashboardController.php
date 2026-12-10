@@ -2,43 +2,63 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Book;
-use App\Models\Fine;
-use App\Models\Loan;
-use App\Models\Member;
+use App\Services\Recommendation\RecommendationService;
+use App\Services\Reporting\MonthlySeries;
+use App\Services\Reporting\ReportPeriod;
+use App\Services\Reporting\StatisticsService;
+use DateTimeImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Dashboard lengkap (anggota 5). Menimpa DashboardController sederhana dari paket auth.
+ *
+ *  - admin/petugas: angka ringkas, peminjaman terlambat, tren 6 bulan,
+ *    top 5 buku dan anggota bulan ini (algoritma 6).
+ *  - anggota: ringkasan pribadi + rekomendasi (algoritma 5, milik anggota 3).
+ */
 class DashboardController extends Controller
 {
-    /**
-     * Dashboard sederhana per role. Versi lengkap (statistik, grafik)
-     * dikerjakan anggota 5 di branch feature/dashboard-laporan.
-     */
-    public function index(Request $request): View
+    public function index(Request $request, StatisticsService $stats): View
     {
         $user = $request->user();
+        $today = new DateTimeImmutable(now()->toDateString());
 
         if ($user->isStaff()) {
-            $stats = [
-                'Total buku' => Book::count(),
-                'Total anggota' => Member::count(),
-                'Peminjaman aktif' => Loan::whereNull('returned_at')->count(),
-                'Denda belum lunas' => Fine::where('status', 'belum_lunas')->count(),
-            ];
-        } else {
-            $member = $user->member;
+            $month = ReportPeriod::fromInput([], $today);
+            $trendPeriod = ReportPeriod::fromInput([
+                'periode' => 'custom',
+                'dari' => $today->modify('first day of this month')->modify('-5 months')->format('Y-m-d'),
+                'sampai' => $today->format('Y-m-d'),
+            ], $today);
 
-            $stats = [
-                'Peminjaman aktif saya' => $member
-                    ? $member->loans()->whereNull('returned_at')->count()
-                    : 0,
-                'Reservasi aktif saya' => $member
-                    ? $member->reservations()->whereIn('status', ['menunggu', 'siap_diambil'])->count()
-                    : 0,
-            ];
+            $trend = $stats->loanTrend($trendPeriod);
+
+            return view('dashboard', [
+                'mode' => 'staff',
+                'overview' => $stats->overview($today),
+                'overdue' => $stats->overdueLoans($today, 5),
+                'month' => $month,
+                'topBooks' => $stats->topBooks($month, 5),
+                'topMembers' => $stats->topMembers($month, 5),
+                'trendLabels' => array_map(MonthlySeries::label(...), array_keys($trend)),
+                'trendValues' => array_values($trend),
+            ]);
         }
 
-        return view('dashboard', compact('stats'));
+        $member = $user->member;
+
+        $recommended = collect();
+        // Rekomendasi milik modul anggota 3; dashboard tetap jalan bila modul itu belum dipasang.
+        if ($member && class_exists(RecommendationService::class)) {
+            $recommended = app(RecommendationService::class)->forUser($user, 6);
+        }
+
+        return view('dashboard', [
+            'mode' => 'anggota',
+            'hasMember' => $member !== null,
+            'mine' => $member ? $stats->memberOverview($member->id, $today) : null,
+            'recommended' => $recommended,
+        ]);
     }
 }
