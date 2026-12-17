@@ -96,35 +96,6 @@ Untuk menjalankan penjadwal di lokal (kedaluwarsa reservasi dan penandaan terlam
 php artisan schedule:work
 ```
 
-## Rancangan Database (ERD)
-
-```mermaid
-erDiagram
-    users ||--o| members : "punya profil"
-    users ||--o{ loans : "petugas memproses"
-    members ||--o{ loans : melakukan
-    members ||--o{ reservations : membuat
-    categories ||--o{ books : mengelompokkan
-    authors ||--o{ books : menulis
-    publishers ||--o{ books : menerbitkan
-    books ||--o{ loan_details : dipinjam
-    books ||--o{ reservations : direservasi
-    loans ||--|{ loan_details : berisi
-    loans ||--o| fines : "dikenai denda"
-```
-
-Daftar kolom lengkap ada di [ERD.md](ERD.md). Ringkasan tabel:
-
-| Tabel | Isi |
-|---|---|
-| `users` | Akun login dan kolom `role` (admin, petugas, anggota) |
-| `members` | Profil anggota: kode `MBR-xxxx`, kontak, `status` (aktif atau nonaktif) |
-| `categories`, `authors`, `publishers` | Data master buku |
-| `books` | Judul, ISBN, stok, harga, cover, e-book, dan relasi ke data master |
-| `loans` dan `loan_details` | Transaksi peminjaman dan buku yang dipinjam di dalamnya |
-| `fines` | Denda per peminjaman (belum lunas atau lunas) |
-| `reservations` | Antrean reservasi (menunggu, siap diambil, diambil, kedaluwarsa, dibatalkan) |
-
 ## Algoritma yang Diterapkan
 
 Metode yang diterapkan pada proyek ini adalah **algoritma di dalam aplikasi**, sebanyak enam algoritma.
