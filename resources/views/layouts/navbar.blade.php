@@ -19,6 +19,7 @@
         ['Anggota', 'members.index', $staff],
         ['Peminjaman', 'loans.index', $staff],
         ['Pinjaman Saya', 'my-loans.index', ['anggota']],
+        ['Pengajuan', 'loan-requests.index', $all],
         ['Reservasi', 'reservations.index', $all],
         ['Laporan', 'reports.index', $staff],
         ['Profil', 'profile.show', $all],

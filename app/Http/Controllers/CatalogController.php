@@ -43,6 +43,9 @@ class CatalogController extends Controller
         // saat stok habis. Longgarkan syarat stok di sini jika kelompok ingin reservasi buku yang masih ada.
         $canReserve = $request->user()->isAnggota() && $book->stock <= 0 && Route::has('reservations.store');
 
-        return view('catalog.show', compact('book', 'canReserve'));
+        // Tombol ajukan pinjam: anggota, stok masih ada.
+        $canRequestLoan = $request->user()->isAnggota() && $book->stock > 0 && Route::has('loan-requests.store');
+
+        return view('catalog.show', compact('book', 'canReserve', 'canRequestLoan'));
     }
 }

@@ -1,17 +1,27 @@
+@once
+    @push('styles')
+        @include('catalog._styles')
+    @endpush
+@endonce
 <div class="col-6 col-md-4 col-lg-2">
-    <div class="card h-100">
-        @if ($book->cover_path)
-            <img src="{{ Storage::disk('public')->url($book->cover_path) }}" class="card-img-top" alt="Cover {{ $book->title }}" style="aspect-ratio: 2/3; object-fit: cover">
-        @else
-            <div class="bg-light text-muted d-flex align-items-center justify-content-center" style="aspect-ratio: 2/3">Tanpa cover</div>
-        @endif
-        <div class="card-body p-2">
-            <a href="{{ route('catalog.show', $book) }}" class="stretched-link text-decoration-none fw-semibold small">{{ $book->title }}</a>
-            <div class="small text-muted">{{ $book->author?->name }}</div>
-            <span class="badge {{ $book->stock > 0 ? 'text-bg-success' : 'text-bg-secondary' }} mt-1">{{ $book->stock > 0 ? 'Tersedia' : 'Habis' }}</span>
+    <a href="{{ route('catalog.show', $book) }}" class="book-card h-100 text-decoration-none">
+        <div class="book-cover">
+            @if ($book->cover_path)
+                <img src="{{ Storage::disk('public')->url($book->cover_path) }}" alt="Cover {{ $book->title }}" loading="lazy">
+            @else
+                <div class="book-cover-empty">Tanpa cover</div>
+            @endif
+            <span class="book-badge {{ $book->stock > 0 ? 'is-ok' : 'is-out' }}">{{ $book->stock > 0 ? 'Tersedia' : 'Habis' }}</span>
+        </div>
+        <div class="book-info">
+            @if ($book->category)
+                <div class="book-cat">{{ $book->category->name }}</div>
+            @endif
+            <div class="book-title">{{ $book->title }}</div>
+            <div class="book-author">{{ $book->author?->name }}</div>
             @isset($reason)
-                <div class="small text-muted mt-1">{{ $reason }}</div>
+                <div class="book-reason">{{ $reason }}</div>
             @endisset
         </div>
-    </div>
+    </a>
 </div>
