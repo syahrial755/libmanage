@@ -13,3 +13,6 @@ Schedule::command('library:expire-reservations')->hourly();
 
 // Tandai pinjaman yang lewat jatuh tempo.
 Schedule::command('library:mark-overdue')->daily();
+
+// Pengajuan pinjam yang menunggu terlalu lama dibatalkan otomatis.
+Schedule::command('library:expire-loan-requests')->hourly();

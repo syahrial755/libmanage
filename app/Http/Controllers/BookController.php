@@ -8,6 +8,7 @@ use App\Models\Book;
 use App\Models\Category;
 use App\Models\Publisher;
 use App\Services\BookSearch\BookSearchService;
+use App\Services\ReservationQueue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -57,9 +58,16 @@ class BookController extends Controller
         return view('books.edit', $this->formData($book));
     }
 
-    public function update(BookRequest $request, Book $book)
+    public function update(BookRequest $request, Book $book, ReservationQueue $queue)
     {
+        $oldStock = (int) $book->stock;
+
         $book->forceFill($this->payload($request, $book))->save();
+
+        // Stok bertambah: reservasi tertua di antrean langsung naik jadi "siap diambil".
+        if ((int) $book->stock > $oldStock) {
+            $queue->promote($book);
+        }
 
         return redirect()->route('books.show', $book)->with('success', 'Buku berhasil diperbarui.');
     }
